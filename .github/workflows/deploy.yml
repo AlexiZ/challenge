@@ -21,6 +21,8 @@ jobs:
       - run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
       # Pages rendered with importmap() need assets/vendor/, which --no-scripts skips.
       - run: php bin/console importmap:install --env=test
+      # Bootstrap and Font Awesome are mapped from node_modules/ (config/packages/asset_mapper.yaml).
+      - run: npm ci --no-audit --no-fund
       - run: vendor/bin/phpunit --configuration phpunit.dist.xml
 
   deploy:
