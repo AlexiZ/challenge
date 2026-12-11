@@ -34,6 +34,7 @@ class SecurityController extends AbstractController
         return $this->render('security/login.html.twig', [
             'last_username' => $authenticationUtils->getLastUsername(),
             'error' => $authenticationUtils->getLastAuthenticationError(),
+            'link_sent' => $request->query->getBoolean('link_sent'),
         ]);
     }
 
@@ -59,10 +60,9 @@ class SecurityController extends AbstractController
             $userRegistrar->sendMagicLinkEmail($user);
         }
 
-        // Same message whether the account exists or not, to avoid email enumeration.
-        $this->addFlash('success', 'Si un compte existe pour cette adresse, un lien de connexion vient de lui être envoyé.');
-
-        return $this->redirectToRoute('app_login');
+        // Same message whether the account exists or not, to avoid email enumeration. A query
+        // flag rather than a flash: the message carries a link, and flashes are rendered escaped.
+        return $this->redirectToRoute('app_login', ['link_sent' => 1]);
     }
 
     #[Route('/deconnexion', name: 'app_logout')]

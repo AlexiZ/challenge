@@ -8,8 +8,20 @@
             <h1 class="card__title card__title--lg text-center">Connexion</h1>
             <p class="text-muted text-center text-sm mb-4">Connectez-vous à votre compte, que vous ayez déjà ajouté un mot de passe ou non.</p>
 
-            {% if error %}
+            {% if error and error.messageKey == 'Invalid credentials.' %}
+                <div class="alert alert--danger">
+                    Identifiants invalides, ou aucun compte n'existe avec cette adresse.
+                    {% include 'security/_old_site_notice.html.twig' %}
+                </div>
+            {% elseif error %}
                 <div class="alert alert--danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+
+            {% if link_sent %}
+                <div class="alert alert--success">
+                    Si un compte existe pour cette adresse, un lien de connexion vient de lui être envoyé.
+                    {% include 'security/_old_site_notice.html.twig' %}
+                </div>
             {% endif %}
 
             <form method="post" class="register-form">
