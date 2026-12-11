@@ -26,6 +26,9 @@ class TripType extends AbstractType
                 'label' => 'Distance (km)',
                 'scale' => 2,
                 'html5' => true,
+                // The form is novalidate, so an empty field reaches the server: without this,
+                // null hits the float setter and crashes instead of failing validation.
+                'empty_data' => '0',
                 'attr' => [
                     'min' => 0.5,
                     'step' => 0.01,
