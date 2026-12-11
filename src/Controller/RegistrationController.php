@@ -3,9 +3,11 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\EventListener\LoginFailureLogListener;
 use App\Form\RegistrationFormType;
 use App\Repository\CityRepository;
 use App\Service\UserRegistrar;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,6 +23,7 @@ class RegistrationController extends AbstractController
         CityRepository $cityRepository,
         UserRegistrar $userRegistrar,
         RateLimiterFactory $registrationLimiter,
+        LoggerInterface $authLogger,
     ): Response {
         if ($this->getUser()) {
             return $this->redirectToRoute('app_home');
@@ -37,6 +40,9 @@ class RegistrationController extends AbstractController
 
         if ($registrationForm->isSubmitted() && $registrationForm->isValid()) {
             if (!$registrationLimiter->create($request->getClientIp())->consume()->isAccepted()) {
+                $authLogger->warning('Registration refused: rate limit reached', [
+                    'email_hash' => LoginFailureLogListener::hashEmail($registrationForm->getData()->getEmail()),
+                ]);
                 $registrationForm->addError(new FormError('Trop de tentatives. Merci de réessayer plus tard.'));
             } else {
                 /** @var User $user */

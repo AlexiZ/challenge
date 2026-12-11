@@ -3,10 +3,12 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\EventListener\LoginFailureLogListener;
 use App\Form\ChangePasswordFormType;
 use App\Form\ResetPasswordRequestFormType;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -38,12 +40,16 @@ class ResetPasswordController extends AbstractController
         MailerInterface $mailer,
         UserRepository $userRepository,
         RateLimiterFactory $passwordResetLimiter,
+        LoggerInterface $authLogger,
     ): Response {
         $form = $this->createForm(ResetPasswordRequestFormType::class);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$passwordResetLimiter->create($request->getClientIp())->consume()->isAccepted()) {
+                $authLogger->warning('Password reset refused: rate limit reached', [
+                    'email_hash' => LoginFailureLogListener::hashEmail($form->get('email')->getData()),
+                ]);
                 throw new TooManyRequestsHttpException();
             }
 

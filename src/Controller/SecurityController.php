@@ -2,8 +2,10 @@
 
 namespace App\Controller;
 
+use App\EventListener\LoginFailureLogListener;
 use App\Repository\UserRepository;
 use App\Service\UserRegistrar;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -45,20 +47,26 @@ class SecurityController extends AbstractController
     }
 
     #[Route('/connexion/lien', name: 'app_login_link_send', methods: ['POST'])]
-    public function sendLoginLink(Request $request, UserRepository $userRepository, UserRegistrar $userRegistrar, RateLimiterFactory $loginLinkLimiter): Response
+    public function sendLoginLink(Request $request, UserRepository $userRepository, UserRegistrar $userRegistrar, RateLimiterFactory $loginLinkLimiter, LoggerInterface $authLogger): Response
     {
         if (!$this->isCsrfTokenValid('authenticate', $request->request->getString('_csrf_token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
 
+        $email = $request->request->getString('_username');
+        $emailHash = LoginFailureLogListener::hashEmail($email);
+
         if (!$loginLinkLimiter->create($request->getClientIp())->consume()->isAccepted()) {
+            $authLogger->warning('Login link refused: rate limit reached', ['email_hash' => $emailHash]);
             throw new TooManyRequestsHttpException();
         }
 
-        $user = $userRepository->findOneBy(['email' => $request->request->getString('_username')]);
+        $user = $userRepository->findOneBy(['email' => $email]);
         if ($user) {
             $userRegistrar->sendMagicLinkEmail($user);
         }
+        // Server side only: the user gets the same answer either way.
+        $authLogger->info('Login link requested', ['email_hash' => $emailHash, 'account_found' => null !== $user]);
 
         // Same message whether the account exists or not, to avoid email enumeration. A query
         // flag rather than a flash: the message carries a link, and flashes are rendered escaped.
