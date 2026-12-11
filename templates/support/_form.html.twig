@@ -1,0 +1,29 @@
+{# Fragment loaded into the support dialog by assets/js/support-widget.js. #}
+{{ form_start(form, {attr: {class: 'support-form', 'data-turbo': 'false', novalidate: 'novalidate'}}) }}
+    {% if error is defined %}
+        <div class="alert alert--danger">{{ error }}</div>
+    {% endif %}
+    {{ form_errors(form) }}
+
+    {% for field in [form.email, form.message, form.screenshot] %}
+        <div class="form-group">
+            {{ form_label(field) }}
+            {{ form_widget(field, {attr: field.vars.attr|merge({class: 'form-control'})}) }}
+            {{ form_help(field, {help_attr: {class: 'text-muted text-xs'}}) }}
+            {{ form_errors(field) }}
+        </div>
+    {% endfor %}
+
+    <div class="support-form__trap" aria-hidden="true">{{ form_row(form.website) }}</div>
+
+    <p class="text-muted text-sm">
+        Ces informations (message, capture, page consultée, navigateur) servent uniquement à traiter votre signalement.
+    </p>
+
+    <div class="support-form__actions">
+        <button type="button" class="btn btn--sm" data-support-close>Annuler</button>
+        <button type="submit" class="btn btn--sm btn--primary">
+            <i class="fas fa-paper-plane me-1"></i> Envoyer
+        </button>
+    </div>
+{{ form_end(form) }}

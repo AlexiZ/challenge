@@ -1660,3 +1660,33 @@ select.form-control:not([multiple]):not([size]) {
 }
 .lightbox__close:hover { background: rgba(255,255,255,.22); }
 
+
+/* ── Support widget ("Un problème ?") ─────────────────────────────────────────── */
+.support-fab {
+    position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 1500;
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .65rem 1rem; border: none; border-radius: 999px;
+    background: var(--primary-color); color: #fff; font-weight: 600; font-size: .9rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .2); cursor: pointer;
+}
+.support-fab:hover, .support-fab:focus-visible { background: var(--primary-color-dark); }
+.support-fab i { font-size: 1.1rem; }
+/* Round icon-only button on phones, so it does not cover form buttons. */
+@media (max-width: 576px) {
+    .support-fab { width: 48px; height: 48px; padding: 0; justify-content: center; }
+    .support-fab__label { display: none; }
+}
+/* Footer content stays reachable above the floating button. */
+body:has(.support-fab) .footer { padding-bottom: 72px !important; }
+
+.support-dialog {
+    width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
+    padding: 0; border: none; border-radius: var(--radius-lg); box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+}
+.support-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.support-dialog__header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+.support-dialog__title { margin: 0; font-size: 1.1rem; }
+.support-dialog__close { border: none; background: none; font-size: 1.2rem; color: var(--ink-2); cursor: pointer; }
+.support-dialog__body { padding: 1rem 1.25rem; }
+.support-form__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.support-form__actions { display: flex; justify-content: flex-end; gap: .5rem; }

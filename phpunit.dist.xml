@@ -17,6 +17,7 @@
         <!-- L'image Docker (variables_order=EGPCS) expose aussi APP_ENV=dev dans $_ENV, que KernelTestCase lit en premier. -->
         <env name="APP_ENV" value="test" force="true" />
         <server name="SHELL_VERBOSITY" value="-1" />
+        <env name="MAILER_FROM_ADDRESS" value="noreply@example.com" />
     </php>
 
     <testsuites>

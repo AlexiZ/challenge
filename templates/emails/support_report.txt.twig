@@ -1,0 +1,16 @@
+{{ report.message }}
+
+--
+Email saisi : {{ report.email }}
+{% if reporter %}
+Utilisateur connecté : {{ reporter.username }} <{{ reporter.email }}> (id {{ reporter.id }}){% if reporter.city %}, {{ reporter.city.name }}{% endif %}
+
+{% else %}
+Utilisateur : non connecté
+{% endif %}
+Page : {{ report.url ?: 'inconnue' }}
+Page précédente : {{ report.referrer ?: 'aucune' }}
+Écran : {{ report.viewport ?: 'inconnu' }}
+Navigateur : {{ userAgent ?: 'inconnu' }}
+Date : {{ 'now'|format_datetime('full', 'short', locale='fr', timezone='Europe/Paris') }}
+Capture jointe : {{ report.screenshot ? 'oui' : 'non' }}

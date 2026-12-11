@@ -13,6 +13,7 @@ import './js/bonus-photo.js';
 import './js/lightbox.js';
 import './js/table-sort.js';
 import './js/registration-teams.js';
+import './js/support-widget.js';
 
 // Mobile navbar burger menu
 // Delegated on `document` (rather than wired once on the elements captured at module load)

@@ -8,6 +8,10 @@ framework:
             policy: sliding_window
             limit: 5
             interval: '1 hour'
+        support_report:
+            policy: sliding_window
+            limit: 5
+            interval: '1 hour'
         login_link:
             policy: sliding_window
             limit: 3

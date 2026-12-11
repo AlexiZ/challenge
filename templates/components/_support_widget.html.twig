@@ -1,0 +1,15 @@
+{# "Un problème ?" button, included by the login and registration pages; behaviour in assets/js/support-widget.js. #}
+<button type="button" class="support-fab" data-support-open="{{ path('app_support_report') }}" aria-label="Un problème ? Écrivez-nous">
+    <i class="fas fa-headset" aria-hidden="true"></i>
+    <span class="support-fab__label">Un problème ?</span>
+</button>
+
+<dialog class="support-dialog" aria-labelledby="support-dialog-title">
+    <div class="support-dialog__header">
+        <h2 id="support-dialog-title" class="support-dialog__title">Un problème ? Écrivez-nous</h2>
+        <button type="button" class="support-dialog__close" data-support-close aria-label="Fermer">
+            <i class="fas fa-xmark"></i>
+        </button>
+    </div>
+    <div class="support-dialog__body" data-support-body></div>
+</dialog>
