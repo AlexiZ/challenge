@@ -19,6 +19,8 @@ jobs:
           extensions: intl, zip, gd, pdo_mysql, apcu
           tools: composer
       - run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+      # Pages rendered with importmap() need assets/vendor/, which --no-scripts skips.
+      - run: php bin/console importmap:install --env=test
       - run: vendor/bin/phpunit --configuration phpunit.dist.xml
 
   deploy:
